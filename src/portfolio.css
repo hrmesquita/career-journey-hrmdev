@@ -264,6 +264,7 @@ html {
 
 .summary, .job ul { max-width: 70ch; }
 .summary, .job li { margin-top: 0.875rem; }
+.job-details { --dur-reveal: 240ms; }
 .job ul { padding-left: 1.25rem; list-style: disc; }
 .job li::marker { color: var(--color-accent); }
 
@@ -300,14 +301,14 @@ html {
 .case-study [aria-expanded="true"] svg:last-child { transform: rotate(180deg); }
 .case-study small { display: block; font: 500 0.875rem/1.6 var(--font-code); letter-spacing: normal; }
 
-.study-reveal {
+.job-details, .study-reveal {
   display: grid;
   grid-template-rows: 0fr;
   opacity: 0;
 }
 
-.study-reveal[aria-hidden="false"] { grid-template-rows: 1fr; opacity: 1; }
-.study-content { overflow: hidden; min-height: 0; }
+:is(.job-details, .study-reveal)[aria-hidden="false"] { grid-template-rows: 1fr; opacity: 1; }
+.job-details > ul, .study-content { overflow: hidden; min-height: 0; }
 .study-content > p {
   max-width: 75ch;
   padding: 0 var(--editor-padding) var(--space-md);
@@ -369,7 +370,7 @@ html {
 .workspace .match { color: var(--color-result); background: var(--color-result-bg); }
 
 @media (prefers-reduced-motion: no-preference) {
-  .study-reveal {
+  .job-details, .study-reveal {
     transition: grid-template-rows var(--dur-reveal) var(--ease-in-out),
                 opacity var(--dur-reveal) var(--ease-in-out);
   }

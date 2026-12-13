@@ -76,9 +76,11 @@ const Experience = () => {
               </h3>
               <p className="role">{role}{arrangement && <span>{arrangement}</span>}</p>
               <p className="summary">{summary}</p>
-              <ul id={detailsId} hidden={!open}>
-                {highlights.map(highlight => <li key={highlight}>{highlight}</li>)}
-              </ul>
+              <div id={detailsId} className="job-details" aria-hidden={!open}>
+                <ul>
+                  {highlights.map(highlight => <li key={highlight}>{highlight}</li>)}
+                </ul>
+              </div>
             </div>
           </article>
         );
