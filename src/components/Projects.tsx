@@ -8,14 +8,13 @@ const projects = [
   {
     title: "Rust Web Scraper",
     year: "Archived",
-    description: "CLI web scraper in Rust that retrieves the cheapest product for a search term from a price-comparison site (undisclosed). Not actively maintained.",
+    description: "A command-line tool that finds the lowest price for a search term on a price comparison site.",
     tech: ["Rust", "Cargo", "Web Scraping", "CLI"],
   },
 ];
 
 const nestedSetExample = {
   title: "Nested set tree model",
-  subtitle: "Hierarchy indexed for fast subtree reads",
   tree: [
     "Root (1,30)",
     "|-- Orders (2,15)",
@@ -53,112 +52,41 @@ const nestedSetExample = {
   query: "SELECT node FROM order_tree WHERE `left` > 9 AND `right` < 14 ORDER BY `left`;",
 };
 
-const Projects = () => {
-  return (
-    <section id="projects" className="section-padding bg-card">
-      <div className="container-narrow">
-        <h2 className="font-serif text-3xl md:text-4xl font-medium mb-4 opacity-0 animate-fade-in">
-          <span className="text-primary">Projects</span>
-        </h2>
-        <p className="text-muted-foreground mb-12 max-w-2xl opacity-0 animate-fade-in" style={{ animationDelay: "0.1s" }}>
-          Side projects and experiments outside of work.
-        </p>
-        
-        <div className="grid md:grid-cols-2 gap-6">
-          {projects.map((project, index) => (
-            <article 
-              key={index}
-              className={`group p-6 rounded-lg border border-border bg-background hover:border-primary/30 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 opacity-0 animate-fade-in ${project.placeholder ? 'opacity-60' : ''}`}
-              style={{ animationDelay: `${0.2 + index * 0.1}s` }}
-            >
-              <div className="flex items-start justify-between mb-3">
-                <h3 className="font-sans text-lg font-semibold text-heading group-hover:text-primary transition-colors">
-                  {project.title}
-                </h3>
-                <span className="text-sm text-muted-foreground font-mono">
-                  {project.year}
-                </span>
-              </div>
-              
-              <p className="text-foreground/70 mb-4 text-sm leading-relaxed">
-                {project.description}
-              </p>
-              
-              <div className="flex flex-wrap gap-2">
-                {project.tech.map((tech, tIndex) => (
-                  <span 
-                    key={tIndex}
-                    className="text-xs font-mono text-primary/70 bg-primary/5 px-2 py-1 rounded"
-                  >
-                    {tech}
-                  </span>
-                ))}
-              </div>
-            </article>
-          ))}
-        </div>
-        <div
-          className="mt-12 rounded-2xl border border-border bg-gradient-to-br from-background via-card to-muted/40 p-6 md:p-8 shadow-lg shadow-primary/5 opacity-0 animate-fade-in"
-          style={{ animationDelay: "0.4s" }}
-        >
-          <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
-            <div>
-              <p className="text-primary text-xs tracking-widest uppercase font-medium">
-                Case Study
-              </p>
-              <h3 className="font-serif text-2xl md:text-3xl font-medium text-heading">
-                {nestedSetExample.title}
-              </h3>
-              <p className="text-muted-foreground text-sm mt-2 max-w-xl">
-                {nestedSetExample.subtitle}
-              </p>
-            </div>
-            <span className="text-xs font-mono text-primary/80 bg-primary/10 px-3 py-1 rounded-full">
-              left / right indexes
-            </span>
-          </div>
-          <div className="grid gap-6 md:grid-cols-2">
-            <div className="rounded-xl border border-border bg-background/80 p-4 md:p-5 shadow-sm">
-              <div className="text-xs uppercase tracking-widest text-muted-foreground mb-3">
-                Tree view
-              </div>
-              <pre className="text-xs leading-relaxed font-mono text-foreground/80 whitespace-pre overflow-x-auto">
-                {nestedSetExample.tree.join("\n")}
-              </pre>
-            </div>
-            <div className="rounded-xl border border-border bg-background/80 p-4 md:p-5 shadow-sm">
-              <div className="text-xs uppercase tracking-widest text-muted-foreground mb-3">
-                Index map
-              </div>
-              <div className="grid grid-cols-[minmax(0,1fr)_auto_auto] gap-3 text-xs font-mono text-muted-foreground px-2">
-                <span>Node</span>
-                <span>left</span>
-                <span>right</span>
-              </div>
-              <div className="mt-2 space-y-1 text-xs font-mono text-foreground/80">
-                {nestedSetExample.rows.map((row, rowIndex) => (
-                  <div
-                    key={row.node}
-                    className={`grid grid-cols-[minmax(0,1fr)_auto_auto] gap-3 rounded-md px-2 py-1 ${rowIndex % 2 === 0 ? "bg-muted/40" : "bg-transparent"}`}
-                  >
-                    <span>{row.node}</span>
-                    <span>{row.left}</span>
-                    <span>{row.right}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-          <p className="mt-4 text-xs text-muted-foreground">
-            Example query (descendants under US):{" "}
-            <code className="rounded bg-muted/60 px-2 py-1 font-mono text-[11px] text-foreground/80">
-              {nestedSetExample.query}
-            </code>
-          </p>
-        </div>
+const Projects = () => (
+  <section className="portfolio-section" id="projects" aria-labelledby="projects-title">
+    <h2 id="projects-title">Projects</h2>
+    <div className="project-list">
+      {projects.map(({ title, year, description, tech }) => (
+        <article key={title}>
+          <h3>{title}</h3>
+          <p className="project-meta">{year} · {tech.join(", ")}</p>
+          <p>{description}</p>
+        </article>
+      ))}
+    </div>
+    <details className="case-study">
+      <summary>Case study: {nestedSetExample.title}</summary>
+      <p>
+        Each node gets two numbers, one when we enter it and one when we leave.
+        All descendants sit between those numbers. For example, the US branch spans
+        9 to 14, so one range query finds both orders without walking the tree.
+      </p>
+      <pre><code>{nestedSetExample.query}</code></pre>
+      <div className="example">
+        <pre aria-label="Order hierarchy">{nestedSetExample.tree.join("\n")}</pre>
+        <table>
+          <thead><tr><th>Node</th><th>Left</th><th>Right</th></tr></thead>
+          <tbody>
+            {nestedSetExample.rows.map(({ node, left, right }) => (
+              <tr key={node} className={left > 9 && right < 14 ? "match" : undefined}>
+                <th scope="row">{node}</th><td>{left}</td><td>{right}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
-    </section>
-  );
-};
+    </details>
+  </section>
+);
 
 export default Projects;

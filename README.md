@@ -1,6 +1,6 @@
 # Backend Journey
 
-A personal portfolio for **Hugo Mesquita**, a Software & AI Engineer based in Porto, Portugal.
+A personal portfolio for **Hugo Mesquita**, an AI & Software Engineer based in Porto, Portugal.
 
 The site reflects my current work on the systems behind production AI: backend architecture, multi-tenant platforms, identity and access management, tenant isolation, auditability, reliability, and cloud-native delivery.
 
@@ -15,8 +15,8 @@ The site reflects my current work on the systems behind production AI: backend a
 
 ## Portfolio highlights
 
-- **MaioLabs** — Software & AI Engineer (2026 - Present)
-- **Indra via CodeWin** — Software Engineer (Jun 2024 - 2026)
+- **MaioLabs** — AI & Software Engineer (Jul 2026 - Present, remote contract). MCP tools with human approvals, Keycloak identity management and Terraform-managed AWS infrastructure.
+- **Indra via CodeWin** — Software Engineer (Jun 2024 - Jun 2026)
 - **Critical TechWorks** — Software Engineer (Mar 2023 - Mar 2024)
 - **Secret Santa Hub** — Next.js + FastAPI application deployed with Docker, DigitalOcean, Nginx, Let's Encrypt, and GitHub Actions
 
@@ -27,7 +27,6 @@ The site reflects my current work on the systems behind production AI: backend a
 - **Styling:** Tailwind CSS
 - **UI:** shadcn/ui + Radix UI
 - **Routing:** React Router
-- **Animation:** Anime.js
 - **Icons:** Lucide React
 - **Data fetching:** TanStack Query
 

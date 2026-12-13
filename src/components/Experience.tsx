@@ -1,175 +1,88 @@
-import { useEffect, useRef } from "react";
-import { createTimeline } from "animejs";
+import { useState } from "react";
+import { Minus, Plus } from "lucide-react";
 
 const experiences = [
   {
     company: "MaioLabs",
-    role: "Software & AI Engineer",
-    period: "Jun 2026 - Present",
+    role: "AI & Software Engineer",
+    arrangement: "Contract · Remote",
+    period: "Jul 2026 – Present",
+    summary: "I built an MCP server that requires human approval before an AI agent makes a change. I also designed tenant isolation for a security operations platform and provisioned AWS infrastructure with Terraform.",
     highlights: [
-      "Own backend and platform development within a three-engineer team for a production AI project, from client requirements and architecture through implementation and delivery.",
-      "Work directly with the client to understand business needs, clarify requirements, evaluate technical trade-offs, and help define priorities and next steps.",
-      "Design multi-tenant architecture where data models, queries, authentication, authorization, permissions, and logging enforce explicit tenant boundaries.",
-      "Design IAM and permission models for multiple user roles and external identity providers, with security, sensitive-data handling, tenant isolation, auditability, reliability, and maintainability treated as architectural requirements.",
+      "Worked directly with the client and a three-engineer team to turn requirements into technical priorities, weigh trade-offs and deliver backend features.",
+      "Gave agents scoped tokens and OAuth 2.1 remote access. Built tools for people to track spending and steer agents while they run.",
+      "Designed tenant isolation, role-based access and a tenant hierarchy for a security operations platform. Replaced the demo login with Keycloak SSO, MFA, tenant-specific sign-in and emergency access.",
+      "Built an OpenID Connect proxy with Keycloak, PKCE, pushed authorization requests, encrypted token storage, back-channel logout and per-project roles. Documented the API and architecture decisions.",
+      "Provisioned AWS staging and production environments with Terraform, ECS and managed PostgreSQL. Pinned tool versions and integrated structured logs, Sentry and health checks into delivery pipelines.",
+      "Led an OWASP Top 10 review and added audit trails, security headers, rate limits and timing-safe checks. Removed embedded secrets and protected stored credentials with key wrapping and scripted rotation.",
+      "Built a cached API for the frontend and a background worker for ticket syncs and backfills. Migrated healthcare files to Google Cloud Storage with GDPR controls and mandatory malware scans.",
+      "Automated builds and releases across products with GitHub Actions, release channels, Git hooks, size and import checks, and Bruno API tests.",
     ],
   },
   {
     company: "Indra via CodeWin",
     role: "Software Engineer",
-    period: "Jun 2024 - Jun 2026",
+    period: "Jun 2024 – Jun 2026",
+    summary: "Built Java and Spring Boot services for a port logistics platform. Maintained over 85% automated test coverage through frequent releases.",
     highlights: [
-      "Built Java and Spring Boot backend services for a port logistics management platform, integrating external client APIs and exposing REST endpoints.",
-      "Implemented end-to-end backend workflows covering data ingestion, transformation, persistence, and API design.",
-      "Supported frequent QA-driven release cycles while maintaining >85% automated test coverage and collaborating with analysts and client teams on integrations and data handling.",
+      "Integrated external client APIs and built REST endpoints for port operations. Owned the data flow from ingestion and transformation to storage and retrieval.",
+      "Worked with analysts and client teams to resolve integration issues and used QA feedback to guide releases.",
     ],
   },
   {
     company: "Critical TechWorks",
     role: "Software Engineer",
-    period: "Mar 2023 - Mar 2024",
+    period: "Mar 2023 – Mar 2024",
+    summary: "Built a high-throughput Quarkus service for communication between distributed systems. A benchmark revealed a roughly 32% performance difference between JSON deserialization strategies.",
     highlights: [
-      "Designed and implemented a high-throughput Quarkus microservice for inter-service communication within a distributed platform.",
-      "Designed a nested-set tree data model for hierarchical JSON structures, optimizing complex subtree queries and downstream processing.",
-      "Built JSON ingestion, validation, and persistence flows for deeply nested data structures, using asynchronous processing to reduce blocking operations and improve responsiveness.",
-      "Benchmarked JSON deserialization approaches and identified a ~32% performance difference, using the results to inform implementation and architecture decisions.",
-      "Built and maintained CI/CD pipelines with Docker and Jenkins while maintaining >85% automated unit and integration test coverage.",
-      "Deployed and operated services across Kubernetes test, integration, and production environments, working with QA, product management, and UX throughout delivery.",
+      "Used the benchmark to guide the implementation. Designed a nested set model to query deeply nested JSON and processed ingestion, validation and storage asynchronously.",
+      "Maintained over 85% unit and integration test coverage. Built Jenkins and Docker pipelines and ran services on Kubernetes across test, integration and production environments.",
     ],
   },
 ];
 
 const Experience = () => {
-  const timelineRef = useRef<HTMLElement | null>(null);
-
-  useEffect(() => {
-    const root = timelineRef.current;
-    if (!root) return;
-
-    const items = Array.from(root.querySelectorAll<HTMLElement>("[data-experience-item]"));
-    if (!items.length) return;
-
-    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (prefersReducedMotion) {
-      items.forEach((item) => {
-        const line = item.querySelector<HTMLElement>("[data-experience-line]");
-        const dot = item.querySelector<HTMLElement>("[data-experience-dot]");
-        const content = item.querySelector<HTMLElement>("[data-experience-content]");
-
-        if (line) {
-          line.style.opacity = "1";
-          line.style.transform = "scaleY(1)";
-        }
-        if (dot) {
-          dot.style.opacity = "1";
-        }
-        if (content) {
-          content.style.opacity = "1";
-          content.style.transform = "none";
-        }
-      });
-      return;
-    }
-
-    const tl = createTimeline({
-      defaults: { duration: 450, easing: "out(2)" },
-      autoplay: false,
-    });
-
-    tl.label("start");
-
-    items.forEach((item, index) => {
-      const line = item.querySelector<HTMLElement>("[data-experience-line]");
-      const dot = item.querySelector<HTMLElement>("[data-experience-dot]");
-      const content = item.querySelector<HTMLElement>("[data-experience-content]");
-      const startAt = index === 0 ? "start" : "<+=50";
-
-      if (line) {
-        tl.add(
-          line,
-          { opacity: [0, 1], scaleY: [0, 1], transformOrigin: "top center" },
-          startAt
-        );
-      }
-
-      if (dot) {
-        tl.add(dot, { opacity: [0, 1] }, "<+=50");
-      }
-
-      if (content) {
-        tl.add(content, { opacity: [0, 1], translateY: [16, 0] }, "<+=30");
-      }
-    });
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          tl.play();
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.2 }
-    );
-
-    observer.observe(root);
-
-    return () => {
-      observer.disconnect();
-      tl.pause();
-    };
-  }, []);
+  const [expanded, setExpanded] = useState<string[]>([]);
+  const allOpen = expanded.length === experiences.length;
 
   return (
-    <section id="experience" className="section-padding bg-card" ref={timelineRef}>
-      <div className="container-narrow">
-        <h2 className="font-serif text-3xl md:text-4xl font-medium mb-4 opacity-0 animate-fade-in">
-          <span className="text-primary">Experience</span>
-        </h2>
-        <p
-          className="text-muted-foreground mb-12 max-w-2xl opacity-0 animate-fade-in"
-          style={{ animationDelay: "0.1s" }}
-        >
-          Where I've been shaping systems and shipping code.
-        </p>
-
-        <div className="space-y-0">
-          {experiences.map((exp, index) => (
-            <div key={index} className="relative pl-8 pb-12 last:pb-0" data-experience-item>
-              {/* Timeline line */}
-              {index !== experiences.length - 1 && (
-                <div
-                  className="absolute left-[7px] top-3 bottom-0 w-px bg-timeline-line origin-top scale-y-0 opacity-0"
-                  data-experience-line
-                />
-              )}
-
-              {/* Timeline dot */}
-              <div
-                className="absolute left-0 top-2 w-[15px] h-[15px] rounded-full bg-timeline-dot border-4 border-background transition-transform duration-300 hover:scale-125 opacity-0"
-                data-experience-dot
-              />
-
-              <div className="opacity-0 translate-y-4" data-experience-content>
-                <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-1 mb-3">
-                  <div>
-                    <h3 className="font-sans text-lg font-semibold text-heading">{exp.role}</h3>
-                    <p className="text-primary font-medium">{exp.company}</p>
-                  </div>
-                  <span className="text-sm text-muted-foreground font-mono">{exp.period}</span>
-                </div>
-
-                <ul className="space-y-2">
-                  {exp.highlights.map((highlight, hIndex) => (
-                    <li key={hIndex} className="flex items-start gap-3 text-muted-foreground text-sm">
-                      <span className="text-primary mt-1.5 text-xs">-</span>
-                      {highlight}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-          ))}
-        </div>
+    <section className="portfolio-section" id="experience" aria-labelledby="experience-title">
+      <div className="section-head">
+        <h2 id="experience-title">Experience</h2>
+        <button onClick={() => setExpanded(allOpen ? [] : experiences.map(job => job.company))}>
+          {allOpen ? "Collapse all" : "Expand all"}
+          {allOpen ? <Minus size={17} aria-hidden /> : <Plus size={17} aria-hidden />}
+        </button>
       </div>
+      {experiences.map(({ company, period, role, arrangement, summary, highlights }, index) => {
+        const open = expanded.includes(company);
+        const detailsId = `details-${index}`;
+        return (
+          <article key={company} className="job">
+            <p className="period">{period}</p>
+            <div>
+              <h3>
+                <button
+                  aria-expanded={open}
+                  aria-controls={detailsId}
+                  onClick={() => setExpanded(current => open
+                    ? current.filter(name => name !== company)
+                    : [...current, company]
+                  )}
+                >
+                  {company}
+                  {open ? <Minus aria-hidden /> : <Plus aria-hidden />}
+                </button>
+              </h3>
+              <p className="role">{role}{arrangement && <span>{arrangement}</span>}</p>
+              <p className="summary">{summary}</p>
+              <ul id={detailsId} hidden={!open}>
+                {highlights.map(highlight => <li key={highlight}>{highlight}</li>)}
+              </ul>
+            </div>
+          </article>
+        );
+      })}
     </section>
   );
 };
