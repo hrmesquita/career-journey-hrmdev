@@ -1,3 +1,6 @@
+import { useState } from "react";
+import { ChevronDown, Database, SquareTerminal, Table2 } from "lucide-react";
+
 const projects = [
   {
     title: "Secret Santa Hub",
@@ -13,43 +16,114 @@ const projects = [
   },
 ];
 
-const nestedSetExample = {
-  title: "Nested set tree model",
-  tree: [
-    "Root (1,30)",
-    "|-- Orders (2,15)",
-    "|   |-- EU (3,8)",
-    "|   |   |-- Order 1 (4,5)",
-    "|   |   `-- Order 2 (6,7)",
-    "|   `-- US (9,14)",
-    "|       |-- Order 1 (10,11)",
-    "|       `-- Order 2 (12,13)",
-    "`-- Returns (16,29)",
-    "    |-- Open (17,22)",
-    "    |   |-- Order 1 (18,19)",
-    "    |   `-- Order 2 (20,21)",
-    "    `-- Closed (23,28)",
-    "        |-- Order 1 (24,25)",
-    "        `-- Order 2 (26,27)",
-  ],
-  rows: [
-    { node: "Root", left: 1, right: 30 },
-    { node: "Orders", left: 2, right: 15 },
-    { node: "EU", left: 3, right: 8 },
-    { node: "EU / Order 1", left: 4, right: 5 },
-    { node: "EU / Order 2", left: 6, right: 7 },
-    { node: "US", left: 9, right: 14 },
-    { node: "US / Order 1", left: 10, right: 11 },
-    { node: "US / Order 2", left: 12, right: 13 },
-    { node: "Returns", left: 16, right: 29 },
-    { node: "Open", left: 17, right: 22 },
-    { node: "Open / Order 1", left: 18, right: 19 },
-    { node: "Open / Order 2", left: 20, right: 21 },
-    { node: "Closed", left: 23, right: 28 },
-    { node: "Closed / Order 1", left: 24, right: 25 },
-    { node: "Closed / Order 2", left: 26, right: 27 },
-  ],
-  query: "SELECT node FROM order_tree WHERE `left` > 9 AND `right` < 14 ORDER BY `left`;",
+const orderTree = [
+  { node: "Root", left: 1, right: 30 },
+  { node: "Orders", left: 2, right: 15 },
+  { node: "EU", left: 3, right: 8 },
+  { node: "EU / Order 1", left: 4, right: 5 },
+  { node: "EU / Order 2", left: 6, right: 7 },
+  { node: "US", left: 9, right: 14 },
+  { node: "US / Order 1", left: 10, right: 11 },
+  { node: "US / Order 2", left: 12, right: 13 },
+  { node: "Returns", left: 16, right: 29 },
+  { node: "Open", left: 17, right: 22 },
+  { node: "Open / Order 1", left: 18, right: 19 },
+  { node: "Open / Order 2", left: 20, right: 21 },
+  { node: "Closed", left: 23, right: 28 },
+  { node: "Closed / Order 1", left: 24, right: 25 },
+  { node: "Closed / Order 2", left: 26, right: 27 },
+];
+
+const branches = orderTree.filter(row => row.right - row.left > 1);
+const treeRows = orderTree.map(row => {
+  const ancestors = branches.filter(parent => parent.left < row.left && parent.right > row.right);
+  const guide = ancestors.map((parent, index) => {
+    const child = ancestors[index + 1] ?? row;
+    // The last child closes immediately before its parent in a nested set.
+    const last = child.right === parent.right - 1;
+    if (child === row) return last ? "└ " : "├ ";
+    return last ? "  " : "│ ";
+  }).join("");
+  return { ...row, guide };
+});
+
+const NestedSetStudy = () => {
+  const [expanded, setExpanded] = useState(false);
+  const [selection, setSelection] = useState("US");
+  const branch = branches.find(row => row.node === selection);
+  const matches = treeRows.filter(row => row.left > branch.left && row.right < branch.right);
+
+  return (
+    <article className="case-study">
+      <h3>
+        <button
+          aria-expanded={expanded}
+          aria-controls="nested-set"
+          onClick={() => setExpanded(open => !open)}
+        >
+          <SquareTerminal aria-hidden />
+          <span><small>Case study</small>Nested set tree model</span>
+          <ChevronDown aria-hidden />
+        </button>
+      </h3>
+      <div id="nested-set" className="study-reveal" aria-hidden={!expanded}>
+        <div className="study-content">
+          <p>
+            Give each node a number on the way in and another on the way out.
+            Every descendant falls between those numbers. Choose a branch to see
+            how one SQL query finds its descendants without walking the tree.
+          </p>
+          <div className="workspace">
+            <div>
+              <div className="query-bar">
+                <span><Database size={16} aria-hidden /> SQL</span>
+                <label>
+                  Branch
+                  <select value={selection} disabled={!expanded} onChange={event => setSelection(event.target.value)}>
+                    {branches.map(({ node }) => <option key={node}>{node}</option>)}
+                  </select>
+                </label>
+              </div>
+              <pre className="query"><code>
+                <span><b>SELECT</b> node</span>
+                <span><b>FROM</b> order_tree</span>
+                <span><b>WHERE</b> `left` &gt; <em>{branch.left}</em></span>
+                <span>  <b>AND</b> `right` &lt; <em>{branch.right}</em></span>
+                <span><b>ORDER BY</b> `left`;</span>
+              </code></pre>
+              <div className="query-results">
+                <p role="status">Results · {matches.length} rows<span className="sr-only"> under {selection}</span></p>
+                <ul>
+                  {matches.map(({ node }) => <li key={node}>{node}</li>)}
+                </ul>
+              </div>
+            </div>
+            <table aria-label="Order hierarchy with nested set bounds">
+              <thead>
+                <tr>
+                  <th><span><Table2 size={16} aria-hidden /> order_tree</span></th>
+                  <th>left</th>
+                  <th>right</th>
+                </tr>
+              </thead>
+              <tbody>
+                {treeRows.map(row => (
+                  <tr key={row.node} className={matches.includes(row) ? "match" : undefined} aria-current={row.node === selection}>
+                    <th scope="row" aria-label={row.node}>
+                      <span aria-hidden className="tree-guide">{row.guide}</span>
+                      {row.node.split(" / ").at(-1)}
+                    </th>
+                    <td>{row.left}</td>
+                    <td>{row.right}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </article>
+  );
 };
 
 const Projects = () => (
@@ -64,28 +138,7 @@ const Projects = () => (
         </article>
       ))}
     </div>
-    <details className="case-study">
-      <summary>Case study: {nestedSetExample.title}</summary>
-      <p>
-        Each node gets two numbers, one when we enter it and one when we leave.
-        All descendants sit between those numbers. For example, the US branch spans
-        9 to 14, so one range query finds both orders without walking the tree.
-      </p>
-      <pre><code>{nestedSetExample.query}</code></pre>
-      <div className="example">
-        <pre aria-label="Order hierarchy">{nestedSetExample.tree.join("\n")}</pre>
-        <table>
-          <thead><tr><th>Node</th><th>Left</th><th>Right</th></tr></thead>
-          <tbody>
-            {nestedSetExample.rows.map(({ node, left, right }) => (
-              <tr key={node} className={left > 9 && right < 14 ? "match" : undefined}>
-                <th scope="row">{node}</th><td>{left}</td><td>{right}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </details>
+    <NestedSetStudy />
   </section>
 );
 

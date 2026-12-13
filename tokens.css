@@ -7,6 +7,12 @@
   --color-wash: oklch(95% 0.019 52);
   --color-accent: oklch(51% 0.148 39);
   --color-sun: oklch(62% 0.168 39);
+  --color-editor: oklch(22% 0.015 52);
+  --color-editor-rule: oklch(38% 0.018 52);
+  --color-editor-muted: oklch(75% 0.022 52);
+  --color-keyword: oklch(80% 0.124 46);
+  --color-result: oklch(85% 0.093 160);
+  --color-result-bg: oklch(31% 0.038 160);
   --font-display: "Playfair Display", Georgia, serif;
   --font-body: Inter, system-ui, sans-serif;
   --font-code: "Cascadia Mono", Consolas, monospace;
@@ -21,5 +27,7 @@
   --rule: 1px solid var(--color-rule);
   --radius-pill: 100rem;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-reveal: 380ms;
   --dur-short: 180ms;
 }
